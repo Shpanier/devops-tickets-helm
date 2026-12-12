@@ -1,0 +1,16 @@
+# The box office's settings: the defaults of every venue. A venue's own file (-f) changes only what differs.
+replicaCount: 1
+
+image:
+  repository: tickets
+  tag: "1"
+
+officeId: T-0000      # write yours here: the office ID at the top of the chat
+
+store: sqlite             # where the tickets are kept: sqlite (a file inside each pod) or postgres (the Secret db)
+
+shutdownDelayMs: 5000     # after SIGTERM the app keeps answering this many milliseconds, then exits
+
+service:
+  type: NodePort          # NodePort: reachable from outside the cluster; ClusterIP: only from inside it
+  nodePort: 30080         # port 8080 of the Codespace

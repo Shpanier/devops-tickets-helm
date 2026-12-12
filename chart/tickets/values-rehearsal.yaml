@@ -1,0 +1,3 @@
+# The rehearsal venue: small and cheap. Write a value in place of each <...>.
+replicaCount: <how many copies>
+store: sqlite             # no database here: each pod keeps its tickets in a file of its own

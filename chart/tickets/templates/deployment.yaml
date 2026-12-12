@@ -1,0 +1,47 @@
+# The box office's Deployment, as a template. Write a Helm expression in place of each <...>.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "tickets.labels" . | nindent 4 }}
+spec:
+  replicas: <1: how many copies, from values.yaml>
+  progressDeadlineSeconds: 60
+  selector:
+    matchLabels:
+      {{- include "tickets.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "tickets.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: tickets
+          image: <2: the image, name and tag, from values.yaml>
+          ports:
+            - containerPort: 3000
+          env:
+            - name: OFFICE_ID
+              value: <3: the office ID, from values.yaml>
+            - name: STORE
+              value: {{ .Values.store }}
+            {{- if eq .Values.store "postgres" }}
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db
+                  key: DATABASE_URL
+            {{- end }}
+            - name: SHUTDOWN_DELAY_MS
+              value: {{ .Values.shutdownDelayMs }}
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 3000
+            periodSeconds: 1
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            periodSeconds: 2
